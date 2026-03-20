@@ -20,6 +20,7 @@ signal took_damage(amount: int)
 # --- Constants ---
 const IFRAMES_DURATION := 0.8  ## Segundos de invulnerabilidad tras recibir daño
 const ANIM_FPS := 8.0          ## Frames por segundo de la animación de walk
+const CONTACT_DAMAGE_INTERVAL := 0.5  ## Cada cuánto re-aplica daño por contacto
 
 # --- Exports ---
 @export var idle_texture: Texture2D  ## Spritesheet idle (4 frames)
@@ -38,6 +39,7 @@ var _is_invulnerable: bool = false
 var _blink_count: int = 0
 var _anim_timer: float = 0.0
 var _is_moving: bool = false
+var _contact_damage_timer: float = 0.0  ## Timer para daño continuo por contacto
 
 # --- Godot Callbacks ---
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_handle_movement()
 	_update_animation(delta)
+	_check_contact_damage(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
@@ -65,13 +68,30 @@ func _handle_movement() -> void:
 	## Lee el input y mueve al personaje. Usa move_and_slide() para
 	## colisiones automáticas con el mapa y otros cuerpos.
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = input_dir * PlayerStats.move_speed
+	var speed := PlayerStats.move_speed
+
+	# Ralentizar si hay enemigos encima (simula resistencia al caminar entre la masa)
+	var nearby_enemies := _count_nearby_enemies()
+	if nearby_enemies > 0:
+		# Cada enemigo encima reduce velocidad un 8%, hasta un mínimo del 40%
+		var slowdown := maxf(0.4, 1.0 - nearby_enemies * 0.08)
+		speed *= slowdown
+
+	velocity = input_dir * speed
 
 	move_and_slide()
 
 	# Voltear sprite según dirección horizontal
 	if input_dir.x != 0:
 		sprite.flip_h = input_dir.x < 0
+
+func _count_nearby_enemies() -> int:
+	## Cuenta cuántos enemigos están muy cerca del jugador (dentro de la hurtbox).
+	var count := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) < 28.0:
+			count += 1
+	return count
 
 func _update_animation(delta: float) -> void:
 	## Alterna entre spritesheet idle y walk, y avanza frames.
@@ -107,21 +127,49 @@ func _on_blink_timer_timeout() -> void:
 	_blink_count += 1
 	sprite.modulate.a = 0.3 if _blink_count % 2 == 0 else 1.0
 
-func _on_hurtbox_area_entered(area: Area2D) -> void:
-	## Cuando un hitbox enemigo toca nuestra hurtbox.
+func _check_contact_damage(delta: float) -> void:
+	## Revisa continuamente si hay enemigos solapando la hurtbox.
+	## Aplica daño periódicamente mientras haya contacto.
 	if _is_invulnerable:
 		return
-	# Buscar el daño del enemigo — espera que el area padre tenga "damage"
+	_contact_damage_timer -= delta
+	if _contact_damage_timer > 0.0:
+		return
+	# Revisar todas las áreas que están solapando ahora mismo
+	var overlapping := hurtbox_area.get_overlapping_areas()
+	for area in overlapping:
+		var enemy := area.get_parent()
+		if not enemy:
+			continue
+		var dmg := 0
+		if enemy.has_method("get_damage"):
+			dmg = enemy.get_damage()
+		elif "damage" in enemy:
+			dmg = enemy.damage
+		if dmg > 0:
+			PlayerStats.take_damage(dmg)
+			took_damage.emit(dmg)
+			_start_iframes()
+			_contact_damage_timer = CONTACT_DAMAGE_INTERVAL
+			return  # Solo un golpe a la vez, luego i-frames
+
+func _on_hurtbox_area_entered(area: Area2D) -> void:
+	## Primer contacto con un hitbox enemigo — aplica daño inmediato.
+	if _is_invulnerable:
+		return
 	var enemy := area.get_parent()
-	if enemy and enemy.has_method("get_damage"):
-		var dmg: int = enemy.get_damage()
+	if not enemy:
+		return
+	var dmg := 0
+	if enemy.has_method("get_damage"):
+		dmg = enemy.get_damage()
+	elif "damage" in enemy:
+		dmg = enemy.damage
+	if dmg > 0:
 		PlayerStats.take_damage(dmg)
 		took_damage.emit(dmg)
 		_start_iframes()
-	elif enemy and "damage" in enemy:
-		PlayerStats.take_damage(enemy.damage)
-		took_damage.emit(enemy.damage)
-		_start_iframes()
+		_contact_damage_timer = CONTACT_DAMAGE_INTERVAL
 
 func _on_player_died() -> void:
 	# Desactivar movimiento y colisiones

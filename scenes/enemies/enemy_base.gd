@@ -34,6 +34,11 @@ var _knockback_velocity: Vector2 = Vector2.ZERO
 var _is_dying: bool = false
 var _anim_timer: float = 0.0
 const ANIM_FPS := 6.0
+const SEPARATION_RADIUS := 20.0    ## Distancia mínima entre enemigos
+const SEPARATION_FORCE := 80.0     ## Fuerza de empuje entre enemigos
+const MAX_NEIGHBORS_CHECK := 6     ## Cuántos vecinos revisar (rendimiento)
+const PLAYER_REPEL_RADIUS := 28.0  ## Radio donde el player empuja enemigos
+const PLAYER_REPEL_FORCE := 200.0  ## Fuerza con la que el player empuja
 
 # --- Godot Callbacks ---
 func _ready() -> void:
@@ -78,6 +83,12 @@ func _move_toward_target(delta: float) -> void:
 	var direction := global_position.direction_to(_target.global_position)
 	velocity = direction * move_speed
 
+	# Separación entre enemigos — evita que se apilen
+	velocity += _get_separation_force()
+
+	# Repulsión del player — el gato empuja a los enemigos al moverse entre ellos
+	velocity += _get_player_repulsion()
+
 	# Aplicar knockback residual
 	if _knockback_velocity.length() > 5.0:
 		velocity += _knockback_velocity
@@ -90,6 +101,62 @@ func _move_toward_target(delta: float) -> void:
 	# Voltear sprite según dirección
 	if direction.x != 0:
 		sprite.flip_h = direction.x < 0
+
+func _get_separation_force() -> Vector2:
+	## Calcula una fuerza que empuja al enemigo lejos de otros enemigos cercanos.
+	## Esto evita que se apilen todos en el mismo punto.
+	var separation := Vector2.ZERO
+	var neighbors_checked := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == self or not is_instance_valid(enemy):
+			continue
+		var dist: float = global_position.distance_to(enemy.global_position)
+		if dist < SEPARATION_RADIUS and dist > 0.1:
+			# Empujar en dirección opuesta, más fuerte cuanto más cerca
+			var push_dir: Vector2 = enemy.global_position.direction_to(global_position)
+			separation += push_dir * (SEPARATION_FORCE * (1.0 - dist / SEPARATION_RADIUS))
+			neighbors_checked += 1
+			if neighbors_checked >= MAX_NEIGHBORS_CHECK:
+				break
+	return separation
+
+func _get_player_repulsion() -> Vector2:
+	## El jugador empuja a los enemigos cuando se acerca.
+	## Si el gato se está moviendo, los enemigos se apartan LATERALMENTE
+	## (como abriéndose paso entre una multitud). Si está quieto, empuja radialmente.
+	if not _target or not is_instance_valid(_target):
+		return Vector2.ZERO
+	var dist := global_position.distance_to(_target.global_position)
+	if dist >= PLAYER_REPEL_RADIUS or dist < 0.1:
+		return Vector2.ZERO
+
+	var intensity := 1.0 - dist / PLAYER_REPEL_RADIUS  # 1.0 = encima, 0.0 = en el borde
+	var away_dir := _target.global_position.direction_to(global_position)
+
+	# Si el player se mueve, empujar lateralmente (los enemigos se abren al paso)
+	if _target is CharacterBody2D and _target.velocity.length() > 10.0:
+		var player_dir: Vector2 = _target.velocity.normalized()
+		# Calcular en qué lado del jugador estamos
+		var cross := player_dir.x * away_dir.y - player_dir.y * away_dir.x
+		# Perpendicular al movimiento del player (izq o der según donde esté el enemigo)
+		var lateral_dir: Vector2
+		if abs(cross) < 0.1:
+			# Casi en línea directa con el player — elegir un lado aleatorio consistente
+			var side_check: int = int(global_position.x + global_position.y) % 2
+			if side_check == 0:
+				lateral_dir = Vector2(-player_dir.y, player_dir.x)
+			else:
+				lateral_dir = Vector2(player_dir.y, -player_dir.x)
+		elif cross > 0:
+			lateral_dir = Vector2(-player_dir.y, player_dir.x)  # Izquierda
+		else:
+			lateral_dir = Vector2(player_dir.y, -player_dir.x)  # Derecha
+		# Combinar: 70% lateral + 30% radial (para que no atraviese pero se aparte)
+		var combined := (lateral_dir * 0.7 + away_dir * 0.3).normalized()
+		return combined * PLAYER_REPEL_FORCE * intensity * 1.5
+	else:
+		# Player quieto — empuje radial simple
+		return away_dir * PLAYER_REPEL_FORCE * intensity
 
 func _update_animation(delta: float) -> void:
 	_anim_timer += delta

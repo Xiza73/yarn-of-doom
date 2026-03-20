@@ -6,9 +6,12 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 14.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 18.0
+
 [node name="DogBasic" type="CharacterBody2D"]
 collision_layer = 8
-collision_mask = 1
+collision_mask = 0
 script = ExtResource("1_enemy")
 max_health = 80
 move_speed = 50.0
@@ -29,11 +32,11 @@ collision_layer = 4
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxArea"]
-shape = SubResource("CircleShape2D_body")
+shape = SubResource("CircleShape2D_hitbox")
 
 [node name="HurtboxArea" type="Area2D" parent="."]
 collision_layer = 8
 collision_mask = 16
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxArea"]
-shape = SubResource("CircleShape2D_body")
+shape = SubResource("CircleShape2D_hitbox")
