@@ -2,13 +2,17 @@ class_name ClawAttack
 extends WeaponBase
 ## Zarpazo — Ataque melee circular alrededor del gato.
 ## Crea un Area2D temporal que daña a todos los enemigos en rango.
+## Muestra un sprite animado de 3 frames girando alrededor del gato.
 
 # --- Constants ---
 const BASE_RADIUS := 40.0
+const SLASH_TEXTURE := preload("res://art/weapons/claw_slash.png")
+const SLASH_FRAMES := 3  ## Frames en el spritesheet horizontal
 
 # --- Variables ---
 var _hit_count: int = 1  ## Cuántas veces golpea por ataque
 var _radius: float = BASE_RADIUS
+var _slash_index: int = 0  ## Rota la dirección del zarpazo
 
 func _ready() -> void:
 	weapon_name = "Zarpazo"
@@ -26,6 +30,7 @@ func attack() -> void:
 
 func _perform_slash() -> void:
 	## Crea un área circular temporal que daña enemigos.
+	var effective_radius: float = _radius * PlayerStats.area_mult
 	var slash_area := Area2D.new()
 	slash_area.collision_layer = 16  # Capa de armas
 	slash_area.collision_mask = 8    # Detecta enemigos
@@ -33,19 +38,36 @@ func _perform_slash() -> void:
 
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = _radius * PlayerStats.area_mult
+	circle.radius = effective_radius
 	shape.shape = circle
 	slash_area.add_child(shape)
 
-	# Visual del zarpazo
+	# --- Visual del zarpazo usando el spritesheet ---
 	var visual := Sprite2D.new()
-	visual.modulate = Color(1, 1, 0.8, 0.6)
-	visual.scale = Vector2.ONE * (_radius * PlayerStats.area_mult / 16.0)
+	visual.texture = SLASH_TEXTURE
+	visual.hframes = SLASH_FRAMES
+	visual.frame = 0  # Empieza en el primer frame
+	# Escalar el sprite para que cubra el área del zarpazo.
+	# Cada frame mide SLASH_TEXTURE.width / SLASH_FRAMES x SLASH_TEXTURE.height
+	var frame_w: float = SLASH_TEXTURE.get_width() / float(SLASH_FRAMES)
+	var frame_h: float = SLASH_TEXTURE.get_height()
+	var desired_size: float = effective_radius * 2.0
+	var scale_factor: float = desired_size / maxf(frame_w, frame_h)
+	visual.scale = Vector2(scale_factor, scale_factor)
+	visual.modulate = Color(1, 1, 1, 0.85)
+	# Rotar el visual en una dirección distinta cada vez
+	visual.rotation = _slash_index * TAU / 4.0
+	_slash_index = (_slash_index + 1) % 4
 	slash_area.add_child(visual)
 
 	get_tree().current_scene.add_child(slash_area)
 
-	# Esperar un frame para que detecte colisiones
+	# Animar los frames del spritesheet rápidamente
+	var frame_tween := get_tree().create_tween()
+	frame_tween.tween_property(visual, "frame", 1, 0.05)
+	frame_tween.tween_property(visual, "frame", 2, 0.05)
+
+	# Esperar 2 physics frames para que detecte colisiones
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
@@ -55,7 +77,7 @@ func _perform_slash() -> void:
 		if body.is_in_group("enemies") and body.has_method("take_damage"):
 			body.take_damage(damage, _player.global_position)
 
-	# Animación de desvanecimiento
+	# Animación de desvanecimiento — se expande y desaparece
 	var tween := get_tree().create_tween()
 	tween.tween_property(slash_area, "scale", Vector2.ONE * 1.3, 0.15)
 	tween.parallel().tween_property(slash_area, "modulate:a", 0.0, 0.15)

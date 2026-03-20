@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bhairball001"]
+
+[ext_resource type="Script" path="res://scenes/weapons/hairball_attack.gd" id="1_hairball"]
+
+[node name="HairballAttack" type="Node2D"]
+script = ExtResource("1_hairball")

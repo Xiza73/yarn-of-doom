@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bsonicpurr001"]
+
+[ext_resource type="Script" path="res://scenes/weapons/sonic_purr.gd" id="1_sonic"]
+
+[node name="SonicPurr" type="Node2D"]
+script = ExtResource("1_sonic")

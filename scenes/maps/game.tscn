@@ -1,20 +1,24 @@
-[gd_scene load_steps=11 format=3 uid="uid://bgame001"]
+[gd_scene load_steps=14 format=3 uid="uid://bgame001"]
 
 [ext_resource type="Script" path="res://scenes/maps/game.gd" id="1_game"]
 [ext_resource type="PackedScene" uid="uid://barenamap001" path="res://scenes/maps/arena_map.tscn" id="2_map"]
 [ext_resource type="PackedScene" uid="uid://bplayer001" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scenes/enemies/enemy_spawner.gd" id="4_spawner"]
-[ext_resource type="PackedScene" uid="uid://bmousebasic001" path="res://scenes/enemies/mouse_basic.tscn" id="5_mouse"]
+[ext_resource type="PackedScene" uid="uid://bydbl8rpwiwu" path="res://scenes/enemies/mouse_basic.tscn" id="5_mouse"]
 [ext_resource type="PackedScene" uid="uid://bmousefast001" path="res://scenes/enemies/mouse_fast.tscn" id="6_mousefast"]
 [ext_resource type="PackedScene" uid="uid://bdogbasic001" path="res://scenes/enemies/dog_basic.tscn" id="7_dog"]
 [ext_resource type="Script" path="res://scenes/pickups/drop_manager.gd" id="8_drops"]
-[ext_resource type="PackedScene" uid="uid://bxpgemsmall001" path="res://scenes/pickups/xp_gem_small.tscn" id="9_gem_small"]
+[ext_resource type="PackedScene" uid="uid://dlp7d0qqorrfc" path="res://scenes/pickups/xp_gem_small.tscn" id="9_gem_small"]
 [ext_resource type="PackedScene" uid="uid://bxpgemmed001" path="res://scenes/pickups/xp_gem_medium.tscn" id="10_gem_med"]
-[ext_resource type="PackedScene" uid="uid://bclawattack001" path="res://scenes/weapons/claw_attack.tscn" id="11_claw"]
+[ext_resource type="PackedScene" uid="uid://bsl2ycjy8q465" path="res://scenes/weapons/claw_attack.tscn" id="11_claw"]
+[ext_resource type="PackedScene" uid="uid://bhairball001" path="res://scenes/weapons/hairball_attack.tscn" id="12_hairball"]
+[ext_resource type="PackedScene" uid="uid://bsonicpurr001" path="res://scenes/weapons/sonic_purr.tscn" id="13_sonic"]
+[ext_resource type="PackedScene" uid="uid://byarnorbit001" path="res://scenes/weapons/yarn_orbit.tscn" id="14_yarn"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
 starting_weapon = ExtResource("11_claw")
+debug_extra_weapons = [ExtResource("12_hairball"), ExtResource("13_sonic"), ExtResource("14_yarn")]
 
 [node name="ArenaMap" parent="." instance=ExtResource("2_map")]
 
