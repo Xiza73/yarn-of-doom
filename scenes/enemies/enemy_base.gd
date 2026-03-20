@@ -66,6 +66,8 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	health -= amount
 	_flash_white()
+	# Número de daño flotante
+	DamageNumber.spawn(get_tree().current_scene, global_position + Vector2(0, -12), amount, Color(1, 1, 0.6))
 	# Knockback
 	if source_position != Vector2.ZERO and knockback_resist < 1.0:
 		var kb_dir := global_position.direction_to(source_position).rotated(PI)  # Dirección opuesta

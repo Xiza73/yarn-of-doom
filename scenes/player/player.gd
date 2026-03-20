@@ -61,7 +61,9 @@ func _physics_process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		GameManager.toggle_pause()
+		# No pausar si estamos en level-up o game over
+		if GameManager.state == GameManager.GameState.PLAYING or GameManager.state == GameManager.GameState.PAUSED:
+			GameManager.toggle_pause()
 
 # --- Private Methods ---
 func _handle_movement() -> void:
@@ -149,6 +151,7 @@ func _check_contact_damage(delta: float) -> void:
 		if dmg > 0:
 			PlayerStats.take_damage(dmg)
 			took_damage.emit(dmg)
+			DamageNumber.spawn(get_tree().current_scene, global_position + Vector2(0, -16), dmg, Color(1, 0.3, 0.3))
 			_start_iframes()
 			_contact_damage_timer = CONTACT_DAMAGE_INTERVAL
 			return  # Solo un golpe a la vez, luego i-frames
@@ -168,6 +171,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 	if dmg > 0:
 		PlayerStats.take_damage(dmg)
 		took_damage.emit(dmg)
+		DamageNumber.spawn(get_tree().current_scene, global_position + Vector2(0, -16), dmg, Color(1, 0.3, 0.3))
 		_start_iframes()
 		_contact_damage_timer = CONTACT_DAMAGE_INTERVAL
 

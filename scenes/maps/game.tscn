@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://bgame001"]
+[gd_scene load_steps=16 format=3 uid="uid://bgame001"]
 
 [ext_resource type="Script" path="res://scenes/maps/game.gd" id="1_game"]
 [ext_resource type="PackedScene" uid="uid://barenamap001" path="res://scenes/maps/arena_map.tscn" id="2_map"]
@@ -11,14 +11,14 @@
 [ext_resource type="PackedScene" uid="uid://dlp7d0qqorrfc" path="res://scenes/pickups/xp_gem_small.tscn" id="9_gem_small"]
 [ext_resource type="PackedScene" uid="uid://bxpgemmed001" path="res://scenes/pickups/xp_gem_medium.tscn" id="10_gem_med"]
 [ext_resource type="PackedScene" uid="uid://bsl2ycjy8q465" path="res://scenes/weapons/claw_attack.tscn" id="11_claw"]
-[ext_resource type="PackedScene" uid="uid://bhairball001" path="res://scenes/weapons/hairball_attack.tscn" id="12_hairball"]
-[ext_resource type="PackedScene" uid="uid://bsonicpurr001" path="res://scenes/weapons/sonic_purr.tscn" id="13_sonic"]
-[ext_resource type="PackedScene" uid="uid://byarnorbit001" path="res://scenes/weapons/yarn_orbit.tscn" id="14_yarn"]
+[ext_resource type="PackedScene" uid="uid://bhud001" path="res://scenes/ui/hud.tscn" id="12_hud"]
+[ext_resource type="PackedScene" uid="uid://blevelup001" path="res://scenes/ui/level_up_screen.tscn" id="13_levelup"]
+[ext_resource type="PackedScene" uid="uid://bgameover001" path="res://scenes/ui/game_over_screen.tscn" id="14_gameover"]
+[ext_resource type="PackedScene" uid="uid://bpause001" path="res://scenes/ui/pause_screen.tscn" id="15_pause"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
 starting_weapon = ExtResource("11_claw")
-debug_extra_weapons = [ExtResource("12_hairball"), ExtResource("13_sonic"), ExtResource("14_yarn")]
 
 [node name="ArenaMap" parent="." instance=ExtResource("2_map")]
 
@@ -35,3 +35,11 @@ dog_scene = ExtResource("7_dog")
 script = ExtResource("8_drops")
 xp_gem_small_scene = ExtResource("9_gem_small")
 xp_gem_medium_scene = ExtResource("10_gem_med")
+
+[node name="HUD" parent="." instance=ExtResource("12_hud")]
+
+[node name="LevelUpScreen" parent="." instance=ExtResource("13_levelup")]
+
+[node name="GameOverScreen" parent="." instance=ExtResource("14_gameover")]
+
+[node name="PauseScreen" parent="." instance=ExtResource("15_pause")]
