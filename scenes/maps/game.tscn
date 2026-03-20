@@ -1,0 +1,33 @@
+[gd_scene load_steps=11 format=3 uid="uid://bgame001"]
+
+[ext_resource type="Script" path="res://scenes/maps/game.gd" id="1_game"]
+[ext_resource type="PackedScene" uid="uid://barenamap001" path="res://scenes/maps/arena_map.tscn" id="2_map"]
+[ext_resource type="PackedScene" uid="uid://bplayer001" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" uid="uid://bmousebasic001" path="res://scenes/enemies/mouse_basic.tscn" id="5_mouse"]
+[ext_resource type="PackedScene" uid="uid://bmousefast001" path="res://scenes/enemies/mouse_fast.tscn" id="6_mousefast"]
+[ext_resource type="PackedScene" uid="uid://bdogbasic001" path="res://scenes/enemies/dog_basic.tscn" id="7_dog"]
+[ext_resource type="Script" path="res://scenes/pickups/drop_manager.gd" id="8_drops"]
+[ext_resource type="PackedScene" uid="uid://bxpgemsmall001" path="res://scenes/pickups/xp_gem_small.tscn" id="9_gem_small"]
+[ext_resource type="PackedScene" uid="uid://bxpgemmed001" path="res://scenes/pickups/xp_gem_medium.tscn" id="10_gem_med"]
+[ext_resource type="PackedScene" uid="uid://bclawattack001" path="res://scenes/weapons/claw_attack.tscn" id="11_claw"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_game")
+starting_weapon = ExtResource("11_claw")
+
+[node name="ArenaMap" parent="." instance=ExtResource("2_map")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(2048, 2048)
+
+[node name="EnemySpawner" type="Node" parent="."]
+script = ExtResource("4_spawner")
+mouse_basic_scene = ExtResource("5_mouse")
+mouse_fast_scene = ExtResource("6_mousefast")
+dog_scene = ExtResource("7_dog")
+
+[node name="DropManager" type="Node" parent="."]
+script = ExtResource("8_drops")
+xp_gem_small_scene = ExtResource("9_gem_small")
+xp_gem_medium_scene = ExtResource("10_gem_med")

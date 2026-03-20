@@ -1,0 +1,8 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Ignore AI generated files
+/docs
+/docs/*
+CLAUDE.md

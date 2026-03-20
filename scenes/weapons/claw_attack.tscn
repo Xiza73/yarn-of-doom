@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bsl2ycjy8q465"]
+
+[ext_resource type="Script" path="res://scenes/weapons/claw_attack.gd" id="1_claw"]
+
+[node name="ClawAttack" type="Node2D"]
+script = ExtResource("1_claw")

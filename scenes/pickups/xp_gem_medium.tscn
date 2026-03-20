@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bxpgemmed001"]
+
+[ext_resource type="Script" path="res://scenes/pickups/xp_gem.gd" id="1_gem"]
+[ext_resource type="Texture2D" path="res://art/effects/xp_gem_medium.png" id="2_sprite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 10.0
+
+[node name="XPGemMedium" type="Area2D"]
+collision_layer = 32
+collision_mask = 1
+script = ExtResource("1_gem")
+xp_value = 5
+is_medium = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pickup")
